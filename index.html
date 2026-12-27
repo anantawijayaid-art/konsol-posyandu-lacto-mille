@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konsol Posyandu LACTO-MILLE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#fff;--soft:#F7F6F3;--soft2:#FBFAF8;--line:#E9E7E2;--line2:#DCD9D2;
+--ink:#1F2328;--mut:#6B7280;--teal:#14543F;--teal2:#2E8B6E;--tealbg:#EAF3EF;
+--gold:#9A5B12;--goldbg:#FBF2E3;--red:#A8412F;--redbg:#FBEDEA;--blue:#2B5C8A;--bluebg:#EDF3F9;
+--r:10px;--sh:0 1px 2px rgba(16,24,40,.05);
+}
+body{font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+
+/* sidebar */
+.side{background:var(--soft);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 8px 14px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-.3px}
+.brand b{font-size:14px;display:block;line-height:1.25}
+.brand span{font-size:11.5px;color:var(--mut)}
+.navlab{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;padding:12px 8px 4px}
+.nav{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;cursor:pointer;color:#3B4147;font-size:14px;border:0;background:none;width:100%;text-align:left}
+.nav:hover{background:#EDEBE6}
+.nav.on{background:#E4E9E6;color:var(--teal);font-weight:600}
+.nav .ic{width:17px;text-align:center;opacity:.85}
+.nav .pill{margin-left:auto;font-size:11px;background:var(--redbg);color:var(--red);padding:1px 6px;border-radius:999px;font-weight:600}
+.sfoot{margin-top:auto;font-size:11.5px;color:var(--mut);padding:10px 8px;border-top:1px solid var(--line2)}
+
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);z-index:5;flex-wrap:wrap}
+.top h1{font-size:17px;font-weight:650;letter-spacing:-.2px}
+.crumb{font-size:12px;color:var(--mut)}
+.top .sp{flex:1}
+.sel{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:6px 10px;font-size:13px;cursor:pointer}
+.wrap{padding:24px 28px 56px;max-width:1120px;width:100%}
+.lead{color:var(--mut);font-size:13.5px;margin:-4px 0 18px;max-width:72ch}
+
+/* bits */
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:#fff;box-shadow:var(--sh)}
+.kpi .lab{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.kpi .val{font-size:26px;font-weight:650;letter-spacing:-.5px;margin-top:6px;line-height:1.1}
+.kpi .sub{font-size:12px;color:var(--mut);margin-top:4px}
+.kpi .val small{font-size:13px;font-weight:500;color:var(--mut)}
+h2{font-size:14px;font-weight:650;margin:28px 0 10px;letter-spacing:-.1px}
+h2:first-child{margin-top:0}
+.hint{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-ok{background:var(--tealbg);color:var(--teal)}.t-warn{background:var(--goldbg);color:var(--gold)}
+.t-bad{background:var(--redbg);color:var(--red)}.t-neu{background:var(--soft);color:var(--mut)}
+.t-info{background:var(--bluebg);color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft2)}
+tbody tr:last-child td{border-bottom:0}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:7px 13px;font-size:13.5px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:#0F4433}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+.fld{margin-bottom:14px}
+.inp{width:100%;border:1px solid var(--line2);border-radius:7px;padding:8px 10px;background:#fff}
+.inp:focus{outline:2px solid #BFD8CE;outline-offset:-1px;border-color:var(--teal2)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--teal);background:var(--tealbg);color:var(--teal);font-weight:600}
+.bar{height:6px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal2);border-radius:999px}
+.bar i.warn{background:#D79A3A}.bar i.bad{background:var(--red)}
+.note{border-left:3px solid var(--line2);padding:9px 12px;background:var(--soft2);border-radius:0 8px 8px 0;font-size:13px;color:#454B51}
+.note.bad{border-color:var(--red);background:var(--redbg)}
+.note.ok{border-color:var(--teal2);background:var(--tealbg)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv:last-child{border:0}.kv span{color:var(--mut)}
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(20,24,28,.32);display:none;z-index:20}
+.ov.on{display:block}
+.dr{position:fixed;top:0;right:0;height:100%;width:min(460px,92vw);background:#fff;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s ease;z-index:21;display:flex;flex-direction:column}
+.dr.on{transform:none}
+.drh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+.drb{padding:18px 20px;overflow:auto}
+.x{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut);line-height:1}
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#1F2328;color:#fff;padding:11px 18px;border-radius:9px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:40;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.view{display:none}.view.on{display:block}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.step{flex:1;min-width:150px;border:1px solid var(--line);border-radius:var(--r);padding:13px;background:#fff}
+.arr{display:grid;place-items:center;color:var(--line2);font-size:20px;padding:0 6px}
+.lotc{border:1px solid var(--line);border-radius:var(--r);padding:15px}
+.lotc.held{border-color:#E7C4BC;background:var(--redbg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow:auto;gap:6px;align-items:center}.side .navlab,.sfoot,.brand span{display:none}.g4,.g3,.g2{grid-template-columns:1fr}.wrap,.top{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">LM</div><div><b>LACTO-MILLE</b><span>Konsol Posyandu</span></div></div>
+  <div class="navlab">Harian</div>
+  <button class="nav on" data-v="home"><span class="ic">◧</span>Beranda</button>
+  <button class="nav" data-v="anak"><span class="ic">◍</span>Baduta sasaran</button>
+  <button class="nav" data-v="catat"><span class="ic">✎</span>Catat pemberian</button>
+  <div class="navlab">Pengendalian</div>
+  <button class="nav" data-v="mutu"><span class="ic">◆</span>Mutu dan lot<span class="pill">1</span></button>
+  <button class="nav" data-v="gerbang"><span class="ic">⊡</span>Gerbang keputusan</button>
+  <button class="nav" data-v="pasok"><span class="ic">⇄</span>Rantai pasok</button>
+  <div class="sfoot">Posyandu Melati 2<br>Hulu Sungai Utara, Kalsel<br>Fase I uji terbatas</div>
+</aside>
+
+<main class="main">
+ <header class="top">
+   <div><h1 id="vt">Beranda</h1><div class="crumb" id="vc">Ringkasan hari ini</div></div>
+   <div class="sp"></div>
+   <select class="sel" aria-label="Pilih posyandu"><option>Posyandu Melati 2</option><option>Posyandu Melati 1</option><option>Posyandu Anggrek</option></select>
+   <span class="tag t-neu">Hari ke-28 dari 56</span>
+ </header>
+
+ <div class="wrap">
+  <!-- BERANDA -->
+  <section class="view on" id="v-home">
+    <p class="lead">Satu layar untuk kader, memperlihatkan apakah sachet benar dimakan anak sasaran, apakah lot yang dipakai lolos mutu, dan seberapa jauh siklus 56 hari berjalan.</p>
+    <div class="grid g4">
+      <div class="card kpi"><div class="lab">Baduta aktif</div><div class="val" id="k1">8</div><div class="sub">usia 6 sampai 23 bulan</div></div>
+      <div class="card kpi"><div class="lab">Kepatuhan konsumsi</div><div class="val" id="k2">—</div><div class="sub">ambang Gerbang 1 adalah 85%</div></div>
+      <div class="card kpi"><div class="lab">Sachet termakan</div><div class="val" id="k3">—</div><div class="sub">dari yang dijadwalkan</div></div>
+      <div class="card kpi"><div class="lab">Lot ditahan</div><div class="val" style="color:var(--red)" id="k4">1</div><div class="sub">tidak bisa dicatatkan</div></div>
+    </div>
+    <h2>Perlu tindakan kader</h2>
+    <div class="grid g2" id="todo"></div>
+    <h2>Catatan tujuh hari terakhir</h2>
+    <div class="card"><div id="spark7"></div></div>
+  </section>
+
+  <!-- ANAK -->
+  <section class="view" id="v-anak">
+    <p class="lead">Klik satu baris untuk melihat perjalanan z-score tinggi badan menurut umur dan riwayat pemberiannya.</p>
+    <div class="chips" style="margin-bottom:14px" id="filt">
+      <button class="chip on" data-f="all">Semua</button>
+      <button class="chip" data-f="risk">Kepatuhan di bawah 85%</button>
+      <button class="chip" data-f="stunt">Z-score di bawah -2</button>
+      <button class="chip" data-f="naik">Membaik</button>
+    </div>
+    <div class="card" style="padding:4px 4px 0"><table><thead><tr>
+      <th>Nama</th><th>Umur</th><th>Z-score terakhir</th><th>Arah</th><th>Kepatuhan</th><th>Status</th></tr></thead>
+      <tbody id="tb"></tbody></table></div>
+  </section>
+
+  <!-- CATAT -->
+  <section class="view" id="v-catat">
+    <p class="lead">Pencatatan dikunci pada tiga hal, yaitu anak sasaran, lot yang lolos mutu, dan bukti sachet dihabiskan. Lot yang ditahan akan ditolak sistem.</p>
+    <div class="grid g2">
+      <div class="card">
+        <div class="fld"><label for="fa">Anak sasaran</label><select class="inp" id="fa"></select></div>
+        <div class="fld"><label for="fl">Lot produk</label><select class="inp" id="fl"></select><div id="lotmsg" style="margin-top:8px"></div></div>
+        <div class="fld"><label>Porsi dihabiskan</label>
+          <div class="chips" id="fp">
+            <button class="chip on" data-p="1">Habis</button>
+            <button class="chip" data-p="0.5">Separuh</button>
+            <button class="chip" data-p="0">Tidak dimakan</button>
+          </div></div>
+        <div class="fld" id="alasanw" style="display:none"><label for="fr">Alasan tidak habis</label>
+          <select class="inp" id="fr"><option>Anak sedang sakit</option><option>Porsi dibagi ke saudara</option><option>Anak menolak rasa</option><option>Ibu tidak hadir</option></select></div>
+        <button class="btn pri" id="simpan">Simpan catatan</button>
+      </div>
+      <div class="card" style="background:var(--soft2)">
+        <h2 style="margin-top:0">Mengapa dikunci begini</h2>
+        <div class="note">Petunjuk teknis makanan tambahan pangan lokal mewajibkan pemantauan konsumsi harian karena risiko porsi berpindah ke anggota keluarga lain. Pilihan separuh dan tidak dimakan sengaja disediakan agar kader tidak terdorong melaporkan habis.</div>
+        <h2>Lima catatan terakhir</h2>
+        <div id="log" style="font-size:13px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUTU -->
+  <section class="view" id="v-mutu">
+    <p class="lead">Tiap lot membawa hasil uji titik kendali kritis. Lot yang belum lolos otomatis ditahan dan tidak muncul sebagai pilihan sah di pencatatan.</p>
+    <div class="grid g3" id="lots"></div>
+    <h2>Titik kendali kritis yang diuji tiap lot</h2>
+    <div class="card" style="padding:4px 4px 0"><table><thead><tr><th>Titik kendali</th><th>Parameter</th><th>Ambang</th><th>Lot 0211</th></tr></thead><tbody id="tkk"></tbody></table></div>
+  </section>
+
+  <!-- GERBANG -->
+  <section class="view" id="v-gerbang">
+    <p class="lead">Gerbang ini bukan hiasan. Status dihitung dari data yang masuk ke konsol, dan gagasan berhenti bila syaratnya tidak terpenuhi.</p>
+    <div id="gates"></div>
+  </section>
+
+  <!-- PASOK -->
+  <section class="view" id="v-pasok">
+    <p class="lead">Rantai pasok dilacak agar klaim bahan lokal dapat diaudit, dari pembudidaya sampai sachet yang dipegang kader.</p>
+    <div class="flow" id="flow"></div>
+    <h2>Mitra pada siklus berjalan</h2>
+    <div class="card" style="padding:4px 4px 0"><table><thead><tr><th>Simpul</th><th>Mitra</th><th>Keluaran</th><th>Status</th></tr></thead><tbody id="mit"></tbody></table></div>
+  </section>
+ </div>
+</main>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="dr" id="dr" role="dialog" aria-label="Rincian baduta">
+  <div class="drh"><div><div id="dn" style="font-weight:650;font-size:16px"></div><div class="crumb" id="dm"></div></div><button class="x" id="dx" aria-label="Tutup">×</button></div>
+  <div class="drb" id="db"></div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+const ANAK=[
+ {n:'Aisyah',u:9, z:[-1.8,-1.9,-1.9,-2.0], p:93},
+ {n:'Bagas', u:14,z:[-2.4,-2.4,-2.3,-2.2], p:96},
+ {n:'Citra', u:7, z:[-1.2,-1.3,-1.3,-1.3], p:88},
+ {n:'Dimas', u:18,z:[-2.6,-2.6,-2.7,-2.7], p:71},
+ {n:'Elma',  u:11,z:[-1.9,-1.8,-1.7,-1.6], p:98},
+ {n:'Fajar', u:21,z:[-2.1,-2.1,-2.0,-2.0], p:84},
+ {n:'Gita',  u:6, z:[-0.9,-1.0,-1.1,-1.1], p:90},
+ {n:'Hadi',  u:16,z:[-2.9,-2.8,-2.8,-2.7], p:79}];
+const LOT=[
+ {id:'LM-2027-0114',t:'14 Jan 2027',s:'lolos',sisa:120,ket:'Seluruh titik kendali terpenuhi'},
+ {id:'LM-2027-0128',t:'28 Jan 2027',s:'lolos',sisa:264,ket:'Seluruh titik kendali terpenuhi'},
+ {id:'LM-2027-0211',t:'11 Feb 2027',s:'tahan',sisa:300,ket:'Uji angka lempeng total belum keluar, lot ditahan sampai hasil laboratorium terbit'}];
+const TKK=[
+ ['Penerimaan ikan gabus','Suhu rantai dingin','Maksimum 4 derajat Celsius','Lolos'],
+ ['Pengeringan tepung','Kadar air tepung','Maksimum 8 persen','Lolos'],
+ ['Pencampuran kering','Keseragaman kadar protein','14,72 gram per 100 gram, toleransi 5 persen','Lolos'],
+ ['Pencampuran mikrokapsul','Suhu ruang pencampur','Maksimum 30 derajat Celsius','Lolos'],
+ ['Pengemasan','Angka lempeng total','Sesuai syarat SNI bubuk instan','Menunggu']];
+const MITRA=[
+ ['Hulu','Kelompok pembudidaya ikan gabus','Ikan segar','Kontrak berjalan'],
+ ['Hulu','Petani jewawut Dayak Meratus','Biji jewawut','Kontrak berjalan'],
+ ['Antara','Unit pengolahan daerah','Tepung dan pati','Beroperasi'],
+ ['Antara','Laboratorium mutu provinsi','Hasil uji lot','Beroperasi'],
+ ['Hilir','Puskesmas dan Posyandu','Sachet 45 gram','Distribusi'],
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const T={home:['Beranda','Ringkasan hari ini'],anak:['Baduta sasaran','Daftar anak dan perjalanan z-score'],
+catat:['Catat pemberian','Bukti konsumsi harian'],mutu:['Mutu dan lot','Pengendalian titik kritis'],
+gerbang:['Gerbang keputusan','Syarat lanjut atau berhenti'],pasok:['Rantai pasok','Telusur bahan lokal']};
+let LOG=[['Elma','LM-2027-0128','Habis','08.12'],['Bagas','LM-2027-0128','Habis','08.05'],
+['Dimas','LM-2027-0114','Separuh','07.58'],['Gita','LM-2027-0128','Habis','07.51'],['Hadi','LM-2027-0114','Tidak dimakan','07.44']];
+let porsi='1';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2600)}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const arah=a=>a[3]-a[0];
+function zTag(z){return z<=-3?'<span class="tag t-bad">Sangat pendek</span>':z<=-2?'<span class="tag t-warn">Pendek</span>':'<span class="tag t-ok">Normal</span>'}
+function pBar(p){const c=p>=85?'':p>=75?'warn':'bad';return `<div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:62px"><i class="${c}" style="width:${p}%"></i></div><b style="font-weight:600;font-size:12.5px">${p}%</b></div>`}
+
+function spark(z,w=132,h=38){
+ const mn=-3.2,mx=-0.5,n=z.length;
+ const pt=z.map((v,i)=>[6+i*(w-12)/(n-1), h-4-((v-mn)/(mx-mn))*(h-10)]);
+ const d=pt.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const up=arah(z)>0;
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+ <line x1="4" y1="${(h-4-((-2-mn)/(mx-mn))*(h-10)).toFixed(1)}" x2="${w-4}" y2="${(h-4-((-2-mn)/(mx-mn))*(h-10)).toFixed(1)}" stroke="#E0C9A6" stroke-dasharray="3 3"/>
+ <path d="${d}" fill="none" stroke="${up?'#2E8B6E':'#A8412F'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="${pt[n-1][0].toFixed(1)}" cy="${pt[n-1][1].toFixed(1)}" r="3" fill="${up?'#2E8B6E':'#A8412F'}"/></svg>`}
+
+function bigChart(z){
+ const w=400,h=168,mn=-3.2,mx=-0.5,n=z.length,L=34,R=10,Tp=12,B=26;
+ const X=i=>L+i*(w-L-R)/(n-1), Y=v=>Tp+(1-(v-mn)/(mx-mn))*(h-Tp-B);
+ let g='';for(let v=-3;v<=-1;v++){g+=`<line x1="${L}" y1="${Y(v)}" x2="${w-R}" y2="${Y(v)}" stroke="#EDEBE6"/><text x="6" y="${Y(v)+4}" font-size="11" fill="#6B7280">${v}</text>`}
+ const d=z.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v).toFixed(1)).join(' ');
+ const lab=['Awal','Hari 14','Hari 21','Hari 28'];
+ let ax=lab.map((t,i)=>`<text x="${X(i)}" y="${h-7}" font-size="11" fill="#6B7280" text-anchor="middle">${t}</text>`).join('');
+ let dots=z.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="#14543F"/>`).join('');
+ return `<svg width="100%" viewBox="0 0 ${w} ${h}" role="img" aria-label="Perjalanan z-score">${g}
+ <line x1="${L}" y1="${Y(-2)}" x2="${w-R}" y2="${Y(-2)}" stroke="#C07817" stroke-dasharray="4 3"/>
+ <text x="${w-R}" y="${Y(-2)-6}" font-size="10.5" fill="#9A5B12" text-anchor="end">ambang pendek -2</text>
+ <path d="${d}" fill="none" stroke="#14543F" stroke-width="2.4" stroke-linejoin="round"/>${dots}${ax}</svg>`}
+
+function render(){
+ const pat=Math.round(avg(ANAK.map(a=>a.p)));
+ $('#k2').innerHTML=pat+'<small> rata-rata</small>';
+ $('#k3').innerHTML=Math.round(pat*8*28/100)+'<small> / '+8*28+'</small>';
+ // todo
+ const risk=ANAK.filter(a=>a.p<85), held=LOT.filter(l=>l.s==='tahan');
+ $('#todo').innerHTML=
+  `<div class="card"><div class="lab" style="font-size:12px;color:var(--mut)">Kepatuhan di bawah ambang</div>
+   <div style="margin:8px 0 10px;font-size:14px">${risk.map(a=>`<b>${a.n}</b> ${a.p}%`).join(' &nbsp;·&nbsp; ')||'Tidak ada'}</div>
+   <div class="note">Kunjungan rumah dijadwalkan sebelum hari ke-35 agar data kepatuhan Gerbang 1 tidak bias.</div></div>`+
+  `<div class="card"><div class="lab" style="font-size:12px;color:var(--mut)">Lot tertahan</div>
+   <div style="margin:8px 0 10px;font-size:14px"><b>${held.map(l=>l.id).join(', ')}</b></div>
+   <div class="note bad">${held[0].ket}. Sachet dari lot ini tidak boleh dibagikan dan tidak dapat dicatat.</div></div>`;
+ // spark 7 hari
+ const d7=[88,91,86,94,90,83,92];
+ $('#spark7').innerHTML='<div style="display:flex;gap:10px;align-items:flex-end;height:96px">'+d7.map((v,i)=>
+  `<div style="flex:1;text-align:center"><div style="height:${(v-70)*3.4+14}px;background:${v>=85?'#2E8B6E':'#D79A3A'};border-radius:5px 5px 0 0" title="${v}%"></div>
+   <div style="font-size:11px;color:var(--mut);margin-top:6px">H-${7-i}</div></div>`).join('')+'</div>'+
+  '<div class="hint" style="margin:10px 0 0">Batang kuning menandai hari dengan kepatuhan di bawah 85 persen.</div>';
+ // tabel anak
+ drawTable('all');
+ // catat
+ $('#fa').innerHTML=ANAK.map(a=>`<option>${a.n}</option>`).join('');
+ $('#fl').innerHTML=LOT.map(l=>`<option value="${l.id}">${l.id} ${l.s==='tahan'?'(ditahan)':''}</option>`).join('');
+ lotCheck(); drawLog();
+ // mutu
+ $('#lots').innerHTML=LOT.map(l=>`<div class="lotc ${l.s==='tahan'?'held':''}">
+   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">${l.id}</b>
+   <span class="tag ${l.s==='lolos'?'t-ok':'t-bad'}">${l.s==='lolos'?'Lolos':'Ditahan'}</span></div>
+   <div class="kv"><span>Tanggal produksi</span><b>${l.t}</b></div>
+   <div class="kv"><span>Sisa sachet</span><b>${l.sisa}</b></div>
+   <div style="font-size:12.5px;color:var(--mut);margin-top:10px">${l.ket}</div></div>`).join('');
+ $('#tkk').innerHTML=TKK.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
+   <td>${r[3]==='Lolos'?'<span class="tag t-ok">Lolos</span>':'<span class="tag t-warn">Menunggu</span>'}</td></tr>`).join('');
+ // gerbang
+ drawGates(pat);
+ // pasok
+ $('#flow').innerHTML=[['Pembudidaya dan petani','Ikan gabus segar dan biji jewawut'],['Unit pengolahan daerah','Tepung ikan, pati jewawut, mikrokapsul'],['Laboratorium mutu','Pelepasan lot'],['Posyandu','Sachet 45 gram ke baduta']]
+  .map((s,i,a)=>`<div class="step"><div class="tag t-info">Simpul ${i+1}</div><div style="font-weight:600;margin:8px 0 4px;font-size:13.5px">${s[0]}</div><div style="font-size:12.5px;color:var(--mut)">${s[1]}</div></div>`+(i<a.length-1?'<div class="arr">→</div>':'')).join('');
+ $('#mit').innerHTML=MITRA.map(m=>`<tr><td><span class="tag t-neu">${m[0]}</span></td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`).join('');
+}
+
+function drawTable(f){
+ let rows=ANAK.filter(a=>f==='all'||(f==='risk'&&a.p<85)||(f==='stunt'&&a.z[3]<=-2)||(f==='naik'&&arah(a.z)>0));
+ $('#tb').innerHTML=rows.map(a=>{const d=arah(a.z);
+  return `<tr data-n="${a.n}"><td><b style="font-weight:600">${a.n}</b></td><td>${a.u} bulan</td>
+  <td>${a.z[3].toFixed(1)}</td><td>${spark(a.z,96,30)}</td><td>${pBar(a.p)}</td><td>${zTag(a.z[3])}</td></tr>`}).join('')
+  ||'<tr><td colspan="6" style="color:var(--mut);padding:22px;text-align:center">Tidak ada anak pada saringan ini.</td></tr>';
+ $$('#tb tr[data-n]').forEach(r=>r.onclick=()=>openDr(r.dataset.n));
+}
+
+function openDr(n){
+ const a=ANAK.find(x=>x.n===n),d=arah(a.z);
+ $('#dn').textContent=a.n; $('#dm').textContent=a.u+' bulan · Posyandu Melati 2';
+ $('#db').innerHTML=`<div class="card" style="padding:12px">${bigChart(a.z)}</div>
+  <h2>Ringkasan</h2>
+  <div class="kv"><span>Z-score awal</span><b>${a.z[0].toFixed(1)}</b></div>
+  <div class="kv"><span>Z-score hari ke-28</span><b>${a.z[3].toFixed(1)}</b></div>
+  <div class="kv"><span>Perubahan</span><b style="color:${d>0?'var(--teal)':'var(--red)'}">${d>0?'+':''}${d.toFixed(1)}</b></div>
+  <div class="kv"><span>Kepatuhan konsumsi</span><b>${a.p}%</b></div>
+  <div class="kv"><span>Status antropometri</span><b>${zTag(a.z[3])}</b></div>
+  <h2>Pembacaan</h2>
+  <div class="note ${d>0?'ok':''}">${d>0?'Arah membaik pada siklus berjalan. Perubahan 28 hari belum dapat dibaca sebagai bukti pertumbuhan linear dan baru bermakna pada uji terkendali Gerbang 2.':'Belum ada perbaikan arah. Perlu kunjungan rumah untuk memastikan sachet benar dimakan anak sasaran, bukan berpindah.'}</div>`;
+ $('#ov').classList.add('on'); $('#dr').classList.add('on');
+}
+const closeDr=()=>{$('#ov').classList.remove('on');$('#dr').classList.remove('on')};
+$('#ov').onclick=closeDr; $('#dx').onclick=closeDr;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
+
+function lotCheck(){
+ const l=LOT.find(x=>x.id===$('#fl').value);
+ const bad=l&&l.s==='tahan';
+ $('#lotmsg').innerHTML=bad?`<div class="note bad">Lot ini ditahan. ${l.ket}. Pencatatan tidak dapat disimpan.</div>`
+  :`<div class="note ok">Lot lolos seluruh titik kendali kritis. Sisa ${l.sisa} sachet.</div>`;
+ $('#simpan').disabled=bad;
+}
+$('#fl').onchange=lotCheck;
+$$('#fp .chip').forEach(c=>c.onclick=()=>{$$('#fp .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+ porsi=c.dataset.p; $('#alasanw').style.display=porsi==='1'?'none':'block'});
+$$('#filt .chip').forEach(c=>c.onclick=()=>{$$('#filt .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');drawTable(c.dataset.f)});
+function drawLog(){$('#log').innerHTML=LOG.slice(0,5).map(r=>`<div class="kv"><span>${r[3]} · ${r[1]}</span><b>${r[0]} — ${r[2]}</b></div>`).join('')}
+$('#simpan').onclick=()=>{
+ const nm=$('#fa').value, lot=$('#fl').value;
+ const lab=porsi==='1'?'Habis':porsi==='0.5'?'Separuh':'Tidak dimakan';
+ const t=new Date(), jam=String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0');
+ LOG.unshift([nm,lot,lab,jam]); drawLog();
+ toast(`Tercatat: ${nm}, ${lab}, lot ${lot}`);
+};
+
+function drawGates(pat){
+ const naik=ANAK.filter(a=>arah(a.z)>0).length, terima=Math.round(naik/ANAK.length*100);
+ const G=[
+ {n:'Gerbang 1',w:'Akhir Fase I, 2027',d:'Memutuskan apakah produksi boleh naik ke skala uji terkendali.',
+  c:[['Rendemen tepung ikan gabus terukur laboratorium','Wajib ada angka','Belum diukur',0,'tahan'],
+     ['Biaya bahan per sachet','Maksimum Rp13.200','Menunggu rendemen',0,'tahan'],
+     ['Kepatuhan konsumsi','Minimum 85 persen',pat+' persen',pat,pat>=85?'lolos':'kurang'],
+     ['Daya terima produk','Minimum 80 persen','84 persen',84,'lolos'],
+     ['Lot lolos mutu','Seluruh titik kendali','2 dari 3 lot',67,'kurang']]},
+ {n:'Gerbang 2',w:'Akhir Fase II, 2028',d:'Memutuskan apakah gagasan layak diperluas atau dihentikan.',
+  c:[['Uji acak terkendali selesai','Wajib','Belum mulai',0,'tahan'],
+     ['Perubahan z-score terhadap kontrol','Bermakna secara statistik','Belum tersedia',0,'tahan'],
+     ['Penanda radang usus','Menurun terhadap kontrol','Belum tersedia',0,'tahan'],
+     ['Kejadian tidak diinginkan serius','Nihil','Nihil sejauh ini',100,'lolos']]}];
+ $('#gates').innerHTML=G.map(g=>{
+  const lolos=g.c.filter(x=>x[4]==='lolos').length, n=g.c.length;
+  const st=lolos===n?['t-ok','Siap dilewati']:g.c.some(x=>x[4]==='kurang')?['t-warn','Belum memenuhi']:['t-neu','Menunggu data'];
+  return `<div class="card" style="margin-bottom:16px">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+   <b style="font-size:15px">${g.n}</b><span class="tag t-neu">${g.w}</span><span class="tag ${st[0]}">${st[1]}</span>
+   <span style="margin-left:auto;font-size:12.5px;color:var(--mut)">${lolos} dari ${n} syarat terpenuhi</span></div>
+  <div class="hint" style="margin:8px 0 14px">${g.d}</div>
+  <table><thead><tr><th>Syarat</th><th>Ambang</th><th>Nilai berjalan</th><th style="width:130px">Status</th></tr></thead><tbody>
+  ${g.c.map(c=>`<tr style="cursor:default"><td>${c[0]}</td><td style="color:var(--mut)">${c[1]}</td><td>${c[2]}</td>
+   <td>${c[4]==='lolos'?'<span class="tag t-ok">Terpenuhi</span>':c[4]==='kurang'?'<span class="tag t-warn">Kurang</span>':'<span class="tag t-neu">Menunggu</span>'}
+   <div class="bar" style="margin-top:6px"><i class="${c[3]>=85?'':c[3]>0?'warn':'bad'}" style="width:${Math.max(c[3],2)}%"></i></div></td></tr>`).join('')}
+  </tbody></table>
+  ${lolos===n?'':'<div class="note" style="margin-top:14px">Selama satu syarat belum terpenuhi, gagasan tidak boleh diperluas. Aturan ini yang membedakan rancangan bertahap dari janji dampak.</div>'}</div>`}).join('');
+}
+
+$$('.nav').forEach(b=>b.onclick=()=>{
+ $$('.nav').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+ $$('.view').forEach(v=>v.classList.remove('on')); $('#v-'+b.dataset.v).classList.add('on');
+ $('#vt').textContent=T[b.dataset.v][0]; $('#vc').textContent=T[b.dataset.v][1];
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+render();
+</script>
+</body>
+</html>
